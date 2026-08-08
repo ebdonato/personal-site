@@ -4,6 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: "/personal-site/",
+  // Custom domain (donato.vip) serves the site at the root — keep base "/".
   plugins: [react(), tailwindcss()],
 });
