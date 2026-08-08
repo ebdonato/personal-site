@@ -185,7 +185,7 @@ export default function App() {
                 </h2>
               </div>
               <img
-                src="/eu.png"
+                src={import.meta.env.BASE_URL + "eu.png"}
                 alt="Eduardo Donato"
                 onClick={toggleTheme}
                 title={isDarkMode ? t.themeLight : t.themeDark}
