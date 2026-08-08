@@ -1,0 +1,26 @@
+# AGENTS.md
+
+Personal one-page portfolio: React 19 + TypeScript + Vite 7 + Tailwind CSS v4. No tests, no CI, no backend.
+
+## Commands
+
+- `npm run dev` — dev server
+- `npm run build` — typecheck + build (`tsc -b && vite build`); this is the only typecheck step
+- `npm run lint` — ESLint (flat config)
+- Node `>=20 <23` (see `engines` in package.json; `.node-version` pins 20)
+
+## Architecture
+
+- The entire site is `src/App.tsx` — a single component with hardcoded content. There are no routes, no state management, no other components.
+- Content is bilingual (pt/en) in the inline `content` object in `App.tsx`. **Edit both locales together.** Language is read from the `?lang=` URL param and updated via `history.replaceState` — there is no i18n library.
+- Tailwind v4 with CSS-first config: no `tailwind.config.*` exists. Global config lives in `src/index.css` (`@import "tailwindcss"` + `@custom-variant dark`).
+- Dark mode is **class-based**, not media-based: `App.tsx` toggles a `dark` class on an inner wrapper `<div>` (not on `<html>`), driven by a `useState` initialized from `prefers-color-scheme`. Use `dark:` utilities; do not add a separate theme system.
+- `src/App.css` is **dead code** — leftover Vite template styles, never imported. Do not add styles to it; use Tailwind utilities or `index.css`.
+- `public/eu.png` is the profile photo / favicon, referenced as `/eu.png`.
+
+## Conventions / gotchas
+
+- `tsconfig.app.json` enables `verbatimModuleSyntax` — always use `import type` for type-only imports — and `erasableSyntaxOnly` — no enums, namespaces, or parameter properties. Unused locals/parameters also fail the build.
+- ESLint only lints `**/*.{ts,tsx}`; `dist` is ignored.
+- No formatter (Prettier) is configured — match existing file style (2-space indent, double quotes in `App.tsx`).
+- README is in Portuguese; UI copy exists in both pt and en.
