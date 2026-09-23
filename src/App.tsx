@@ -11,10 +11,18 @@ import {
   Globe,
 } from "lucide-react";
 
+const documentTitles = {
+  pt: "Eduardo DONATO | Desenvolvedor Full Stack",
+  en: "Eduardo DONATO | Software Engineer & Full Stack Developer",
+} as const;
+
 export default function App() {
   const [isVisible, setIsVisible] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches,
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [language, setLanguage] = useState<"pt" | "en">(() => {
     const params = new URLSearchParams(window.location.search);
@@ -34,11 +42,22 @@ export default function App() {
     const handleChange = (e: MediaQueryListEvent) => setIsDarkMode(e.matches);
     mediaQuery.addEventListener("change", handleChange);
 
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handleMotionChange = (e: MediaQueryListEvent) =>
+      setPrefersReducedMotion(e.matches);
+    motionQuery.addEventListener("change", handleMotionChange);
+
     return () => {
       cancelAnimationFrame(frameId);
       mediaQuery.removeEventListener("change", handleChange);
+      motionQuery.removeEventListener("change", handleMotionChange);
     };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = documentTitles[language];
+  }, [language]);
 
   const toggleTheme = () => {
     setIsDarkMode(!isDarkMode);
@@ -171,26 +190,34 @@ export default function App() {
     <div className={isDarkMode ? "dark" : ""}>
       <div className="min-h-screen bg-[#FAFAFA] dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 font-sans selection:bg-neutral-200 dark:selection:bg-neutral-800 selection:text-black dark:selection:text-white transition-colors duration-300">
         <main
-          className={`max-w-2xl mx-auto px-6 py-12 sm:py-24 transition-all duration-1000 ease-out transform ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+          className={`max-w-2xl mx-auto px-6 py-12 sm:py-24${prefersReducedMotion ? "" : ` transition-all duration-1000 ease-out transform ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}`}
         >
           {/* Cabeçalho / Hero */}
           <header className="mb-16">
             <div className="flex items-center gap-6 mb-6">
               <div className="flex-1 min-w-0">
-                <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white mb-3">
+                <h1 className="text-[clamp(2.25rem,1.5rem_+_3.75vw,3rem)] leading-none font-bold tracking-tight text-neutral-900 dark:text-white mb-3">
                   Eduardo DONATO
                 </h1>
-                <h2 className="text-lg sm:text-xl text-neutral-500 dark:text-neutral-400 font-medium">
+                <h2 className="text-[clamp(1.125rem,1.05rem_+_0.35vw,1.25rem)] leading-7 text-neutral-500 dark:text-neutral-400 font-medium">
                   {t.role}
                 </h2>
               </div>
-              <img
-                src={import.meta.env.BASE_URL + "eu.png"}
-                alt="Eduardo Donato"
+              <button
+                type="button"
                 onClick={toggleTheme}
                 title={isDarkMode ? t.themeLight : t.themeDark}
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-neutral-200 dark:border-neutral-700 shadow-md flex-shrink-0 cursor-pointer hover:scale-105 hover:shadow-lg transition-all duration-200"
-              />
+                aria-label={isDarkMode ? t.themeLight : t.themeDark}
+                className="flex-shrink-0 p-0 bg-transparent rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+              >
+                <img
+                  src={import.meta.env.BASE_URL + "eu.png"}
+                  alt="Eduardo Donato"
+                  width={80}
+                  height={80}
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-neutral-200 dark:border-neutral-700 shadow-md block transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                />
+              </button>
             </div>
 
             <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6">
@@ -211,7 +238,7 @@ export default function App() {
               href="https://github.com/ebdonato"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-all text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
+              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow] text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
             >
               <GithubIcon size={18} />
               <span className="font-medium text-sm">GitHub</span>
@@ -221,7 +248,7 @@ export default function App() {
               href="https://linkedin.com/in/ebdonato"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-all text-neutral-700 dark:text-neutral-300 hover:text-[#0A66C2] dark:hover:text-[#3b82f6]"
+              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow] text-neutral-700 dark:text-neutral-300 hover:text-[#0A66C2] dark:hover:text-[#3b82f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
             >
               <LinkedinIcon size={18} />
               <span className="font-medium text-sm">LinkedIn</span>
@@ -230,7 +257,8 @@ export default function App() {
             <a
               href="https://navto.me/ebdonato"
               target="_blank"
-              className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-neutral-900 dark:border-white rounded-lg shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-neutral-900 dark:border-white rounded-lg shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-[background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
             >
               <Mail size={18} />
               <span className="font-medium text-sm">{t.contact}</span>
@@ -241,7 +269,7 @@ export default function App() {
 
           {/* Habilidades */}
           <section className="mb-16">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-6 flex items-center gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-6 flex items-center gap-2">
               <Code2 size={16} />
               {t.skillsTitle}
             </h3>
@@ -259,17 +287,17 @@ export default function App() {
 
           {/* Experiência */}
           <section>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-400 dark:text-neutral-500 mb-8">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-8">
               {t.experienceTitle}
             </h3>
 
             <div className="space-y-12">
               {t.experiences.map((exp, index) => (
-                <div key={index} className="group">
+                <div key={index}>
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-2">
                     <h4 className="text-base font-semibold text-neutral-900 dark:text-white">
                       {exp.role}{" "}
-                      <span className="text-neutral-400 dark:text-neutral-500 font-normal">
+                      <span className="text-neutral-500 dark:text-neutral-400 font-normal">
                         {exp.at}
                       </span>{" "}
                       {exp.company}
@@ -290,7 +318,7 @@ export default function App() {
                 href="https://linkedin.com/in/ebdonato"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
               >
                 {t.fullHistory}
                 <ExternalLink size={14} />
@@ -299,14 +327,18 @@ export default function App() {
           </section>
 
           {/* Rodapé */}
-          <footer className="mt-8 pt-2 border-t border-neutral-100 dark:border-neutral-800/50 text-sm text-neutral-400 dark:text-neutral-500">
-            <div className="flex items-center justify-between gap-3">
-              <p className="hidden sm:block">{t.builtinText}</p>
-              <div className="flex items-center gap-2 ml-auto">
+          <footer className="mt-16 pt-6 border-t border-neutral-100 dark:border-neutral-800/50 text-sm text-neutral-500 dark:text-neutral-400">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="leading-relaxed">{t.builtinText}</p>
+              <div className="flex items-center gap-2 self-start sm:self-auto">
                 <button
                   onClick={toggleLanguage}
-                  className="flex items-center justify-center py-1.5 px-3 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-all shadow-sm font-medium text-xs"
-                  aria-label="Toggle language"
+                  className="flex items-center justify-center py-1.5 px-3 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors shadow-sm font-medium text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+                  aria-label={
+                    language === "pt"
+                      ? "Mudar para Inglês"
+                      : "Switch to Portuguese"
+                  }
                   title={
                     language === "pt"
                       ? "Mudar para Inglês"
@@ -318,8 +350,8 @@ export default function App() {
                 </button>
                 <button
                   onClick={toggleTheme}
-                  className="p-2 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-all shadow-sm"
-                  aria-label="Alternar tema"
+                  className="p-2 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+                  aria-label={isDarkMode ? t.themeLight : t.themeDark}
                   title={isDarkMode ? t.themeLight : t.themeDark}
                 >
                   {isDarkMode ? (
