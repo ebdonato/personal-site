@@ -75,35 +75,47 @@ export default function App() {
 
   const content = {
     pt: {
-      role: "Engenheiro de Software & Desenvolvedor Full Stack",
+      role: "Engenheiro Eletricista e de Planejamento | Engenheiro de Software na Dock",
       description: (
         <>
-          Engenheiro Eletricista de formação com especialização em{" "}
-          <strong className="dark:text-white">Go</strong> e{" "}
-          <strong className="dark:text-white">
-            Engenharia de Planejamento
-          </strong>
-          . Transformo problemas complexos em soluções web escaláveis,
-          desenvolvendo desde APIs robustas até interfaces modernas e
-          intuitivas.
+          Engenheiro de Software full stack com 5 anos na fintech{" "}
+          <strong className="dark:text-white">Dock</strong>, onde desenvolvo
+          produtos de backoffice financeiro de ponta a ponta (React,
+          Node.js/TypeScript e Python) em microsserviços na AWS, e especialista
+          em <strong className="dark:text-white">Go</strong> pela Full Cycle.
+          São quase 20 anos de carreira em engenharia: antes de migrar para o
+          software, gerenciei projetos industriais e contratos de empresas como
+          Vale, Technip e EDP e liderei equipes de cerca de 100 pessoas. Essa
+          trajetória se traduz em visão sistêmica, autonomia e foco em entregar
+          resultados em ambientes de alta complexidade.
         </>
       ),
       location: "Cachoeiro de Itapemirim, ES",
       contact: "Contato",
       skillsTitle: "Habilidades Principais",
       skills: [
-        "Go (Golang)",
         "TypeScript",
         "Node.js",
         "React",
         "Vue.js",
         "Python",
+        "Go",
         "PostgreSQL",
+        "NoSQL",
         "Supabase",
-        "AWS",
         "GraphQL",
+        "APIs REST",
+        "AWS",
+        "Microsserviços",
+        "Arquitetura Orientada a Eventos",
+        "DDD",
+        "Testes Automatizados",
+        "Infraestrutura como Código",
+        "Engenharia de Software com IA",
         "Power BI",
-        "Engenharia de Software",
+        "C++",
+        "VBA",
+        "Gestão de Projetos",
       ],
       experienceTitle: "Experiência Recente",
       experiences: [
@@ -112,7 +124,7 @@ export default function App() {
           role: "Engenheiro de Software",
           period: "Nov 2021 — Presente",
           description:
-            "Desenvolvimento de aplicações e produtos de backoffice financeiro. Atuação Full Stack construindo frontends em React e backends escaláveis em Node.js/TypeScript e Python. Responsável por ponta a ponta: arquitetura, implementação e implantação de novas APIs e funcionalidades, focando em soluções eficientes e código limpo.",
+            "Desenvolvo e evoluo produtos de backoffice financeiro, usados por clientes internos e externos, no ecossistema da Caradhras, a plataforma de alta performance e escalabilidade da Dock, com frontend em React e backend em Node.js (JavaScript/TypeScript) ou Python. Construo e mantenho APIs REST e microsserviços nativos de nuvem na AWS, em arquitetura orientada a eventos, com sistemas de mensageria e bancos de dados PostgreSQL e NoSQL. Implemento e implanto novas funcionalidades com responsabilidade integral pelo código, garantindo a qualidade com testes automatizados, code reviews e testes de performance. Participo da concepção e da evolução dos produtos, com provas de conceito e apoio aos desenhos de arquitetura, em time ágil e 100% remoto, com cultura DevOps e infraestrutura como código (CloudFormation).",
           at: "na",
         },
         {
@@ -120,7 +132,7 @@ export default function App() {
           role: "Analista de Desenvolvimento",
           period: "Abr 2020 — Nov 2021",
           description:
-            "Responsável pela modelagem, desenvolvimento e implantação de um Sistema Integrado de Gestão Empresarial (ERP) moderno utilizando Vue.js, Node.js e PostgreSQL. Automação de processos rotineiros via scripts e Microsoft Power Platform, além de desenvolvimento de relatórios gerenciais avançados com Power BI.",
+            "Modelei, desenvolvi e implantei um Sistema Integrado de Gestão Empresarial (ERP) com tecnologias web modernas: HTML, CSS, JavaScript (Vue.js e Node.js) e banco de dados PostgreSQL. Automatizei processos rotineiros e repetitivos com aplicativos e scripts (robôs), incluindo aplicações em Excel (macro/VBA) que relacionavam planilhas internas e relatórios do SAP. Criei aplicativos para o usuário final com Microsoft Power Platform (Power Apps e SharePoint) e desenvolvi e mantive os relatórios gerenciais dos contratos em Power BI.",
           at: "na",
         },
       ],
@@ -130,32 +142,47 @@ export default function App() {
       themeDark: "Mudar para modo escuro",
     },
     en: {
-      role: "Software Engineer & Full Stack Developer",
+      role: "Electrical and Planning Engineer | Software Engineer at Dock",
       description: (
         <>
-          Electrical Engineer by training with a specialization in{" "}
-          <strong className="dark:text-white">Go</strong> and{" "}
-          <strong className="dark:text-white">Planning Engineering</strong>. I
-          transform complex problems into scalable web solutions, developing
-          everything from robust APIs to modern and intuitive interfaces.
+          Full stack Software Engineer with 5 years at the fintech{" "}
+          <strong className="dark:text-white">Dock</strong>, building financial
+          backoffice products end to end (React, Node.js/TypeScript, and Python)
+          on AWS microservices, with a{" "}
+          <strong className="dark:text-white">Go</strong> specialization from
+          Full Cycle. Nearly 20 years in engineering: before moving into
+          software, managed industrial projects and contracts for companies like
+          Vale, Technip, and EDP and led teams of about 100 people. This
+          background translates into systemic vision, autonomy, and a focus on
+          delivering results in high-complexity environments.
         </>
       ),
       location: "Cachoeiro de Itapemirim, ES - Brazil",
       contact: "Contact",
       skillsTitle: "Core Skills",
       skills: [
-        "Go (Golang)",
         "TypeScript",
         "Node.js",
         "React",
         "Vue.js",
         "Python",
+        "Go",
         "PostgreSQL",
+        "NoSQL",
         "Supabase",
-        "AWS",
         "GraphQL",
+        "REST APIs",
+        "AWS",
+        "Microservices",
+        "Event-Driven Architecture",
+        "DDD",
+        "Automated Testing",
+        "Infrastructure as Code",
+        "AI Software Engineering",
         "Power BI",
-        "Software Engineering",
+        "C++",
+        "VBA",
+        "Project Management",
       ],
       experienceTitle: "Recent Experience",
       experiences: [
@@ -164,7 +191,7 @@ export default function App() {
           role: "Software Engineer",
           period: "Nov 2021 — Present",
           description:
-            "Development of financial backoffice applications and products. Full Stack developer building React frontends and scalable Node.js/TypeScript and Python backends. Responsible end-to-end for architecture, implementation, and deployment of new APIs and features, focusing on efficient solutions and clean code.",
+            "Build and evolve financial backoffice products, used by internal and external clients, within the ecosystem of Caradhras, Dock's high-performance, highly scalable platform, with the frontend in React and the backend in Node.js (JavaScript/TypeScript) or Python. Build and maintain REST APIs and cloud-native microservices on AWS, in an event-driven architecture with messaging systems and PostgreSQL and NoSQL databases. Implement and deploy new features with full ownership of the code, ensuring quality through automated tests, code reviews, and performance testing. Take part in product conception and evolution, with proofs of concept and support for architecture design, in an agile, 100% remote team with a DevOps culture and infrastructure as code (CloudFormation).",
           at: "at",
         },
         {
@@ -172,7 +199,7 @@ export default function App() {
           role: "Development Analyst",
           period: "Apr 2020 — Nov 2021",
           description:
-            "Responsible for modeling, developing, and deploying a modern Enterprise Resource Planning (ERP) utilizing Vue.js, Node.js, and PostgreSQL. Process automation via scripts and Microsoft Power Platform, as well as developing advanced management reports with Power BI.",
+            "Modeled, developed, and deployed an Integrated Business Management System (ERP) with modern web technologies: HTML, CSS, JavaScript (Vue.js and Node.js), and a PostgreSQL database. Automated routine and repetitive processes with applications and scripts (bots), including Excel applications (macro/VBA) linking internal spreadsheets and SAP reports. Built end-user applications with Microsoft Power Platform (Power Apps and SharePoint) and developed and maintained the contracts' management reports in Power BI.",
           at: "at",
         },
       ],
