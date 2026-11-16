@@ -53,7 +53,7 @@ The footer attribution "Built with React & Tailwind by Gemini" is present in the
 - Real work history: Dock (Software Engineer, Nov 2021 — present, financial backoffice products) and Eletromarquez (Development Analyst, Apr 2020 — Nov 2021, ERP development).
 - Education: Electrical Engineer by training, specialization in Go and Planning Engineering.
 - Skills: Go, TypeScript, Node.js, React, Vue.js, Python, PostgreSQL, Supabase, AWS, GraphQL, Power BI, Software Engineering.
-- Location: Cachoeiro de Itapemirim, ES, Brazil.
+- Location: Vitória, ES, Brazil.
 - Profile photo asset at `public/eu.png`.
 - Absence: no testimonials, case studies, press mentions, or quantified metrics are available. Future work must not fabricate any.
 

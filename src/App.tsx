@@ -90,7 +90,7 @@ export default function App() {
           resultados em ambientes de alta complexidade.
         </>
       ),
-      location: "Cachoeiro de Itapemirim, ES",
+      location: "Vitória, ES",
       contact: "Contato",
       skillsTitle: "Habilidades Principais",
       skills: [
@@ -157,7 +157,7 @@ export default function App() {
           delivering results in high-complexity environments.
         </>
       ),
-      location: "Cachoeiro de Itapemirim, ES - Brazil",
+      location: "Vitória, ES - Brazil",
       contact: "Contact",
       skillsTitle: "Core Skills",
       skills: [
