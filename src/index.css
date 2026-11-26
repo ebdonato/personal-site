@@ -27,15 +27,97 @@
       opacity: 0;
     }
   }
+
+  /* Nome no cabeçalho: cada palavra sai de um leve desfoque. */
+  --animate-blur-in: blur-in 500ms var(--ease-out-strong) backwards;
+
+  @keyframes blur-in {
+    from {
+      opacity: 0;
+      filter: blur(6px);
+    }
+  }
 }
 
-/* Troca de tema: o JS anima um clip-path circular em ::view-transition-new(root);
-   desliga o crossfade padrão. Com reduced motion, o crossfade padrão permanece. */
+/* View Transitions (só com movimento permitido; com reduced motion fica o
+   crossfade padrão do navegador):
+   - tema: o JS anima um clip-path circular em ::view-transition-new(root),
+     então o crossfade padrão é desligado;
+   - idioma (data-transition="language"): crossfade de 200ms com blur leve. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
+  }
+
+  :root[data-transition="language"]::view-transition-old(root) {
+    animation: language-out 200ms ease both;
+  }
+
+  :root[data-transition="language"]::view-transition-new(root) {
+    animation: language-in 200ms ease both;
+  }
+}
+
+@keyframes language-out {
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes language-in {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+/* Timeline desenhada pela rolagem: a linha escura cresce de cima para baixo com a
+   ponta a ~80% da altura da tela, e cada bolinha acende quando a ponta passa.
+   Sem suporte a scroll-driven animations, ou com reduced motion, fica a linha
+   cinza estática. */
+.timeline-progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-progress {
+      display: block;
+      transform-origin: top;
+      animation: timeline-draw auto linear both;
+      animation-timeline: view();
+      /* cover vai do topo da lista na base da tela (0) até a base dela no topo
+         (100% = altura da tela + altura da lista): começa com o topo a 80% da
+         tela e termina com a base a 80%, então a ponta fica sempre a 80%. */
+      animation-range: cover 20vh cover calc(100% - 80vh);
+    }
+
+    .timeline-dot {
+      animation: timeline-dot auto linear both;
+      animation-timeline: view();
+      animation-range: entry calc(50% + 20vh) entry calc(50% + 20vh + 24px);
+    }
+  }
+}
+
+@keyframes timeline-draw {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes timeline-dot {
+  50% {
+    scale: 1.35;
+  }
+  to {
+    background-color: var(--dot-active);
   }
 }
 
