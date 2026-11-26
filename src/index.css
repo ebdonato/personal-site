@@ -1,9 +1,42 @@
 @import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Entrada da página: "backwards" aplica o estado inicial durante o delay
+     e libera o elemento ao terminar (sem transform residual). */
+  --animate-enter: enter 450ms var(--ease-out-strong) backwards;
+  --animate-fade-in: fade-in 200ms ease backwards;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Troca de tema: o JS anima um clip-path circular em ::view-transition-new(root);
+   desliga o crossfade padrão. Com reduced motion, o crossfade padrão permanece. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
 }
 
 /* Timeline: animate <details> open/close where ::details-content and

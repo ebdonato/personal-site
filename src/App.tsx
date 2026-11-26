@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import {
   GithubIcon,
   LinkedinIcon,
@@ -16,18 +18,22 @@ import cv from "virtual:cv";
 // Roles shown expanded on load; older ones start collapsed in the timeline.
 const EXPANDED_ROLES = 2;
 
+// Entrada em cascata: cada seção sobe 8px com fade (ver --animate-enter em index.css).
+// Com prefers-reduced-motion, só o fade.
+const enter = "animate-enter motion-reduce:animate-fade-in";
+
+// Feedback ao pressionar botões/links.
+const press =
+  "duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500";
+
 const documentTitles = {
   pt: "Eduardo DONATO | Desenvolvedor Full Stack",
   en: "Eduardo DONATO | Software Engineer & Full Stack Developer",
 } as const;
 
 export default function App() {
-  const [isVisible, setIsVisible] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches,
-  );
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [language, setLanguage] = useState<"pt" | "en">(() => {
     const params = new URLSearchParams(window.location.search);
@@ -39,24 +45,11 @@ export default function App() {
   });
 
   useEffect(() => {
-    // Animação de entrada — defer para o browser pintar o estado inicial (opacity-0) primeiro
-    const frameId = requestAnimationFrame(() => setIsVisible(true));
-
     // Listener para reagir caso o usuário mude a preferência do SO enquanto navega
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = (e: MediaQueryListEvent) => setIsDarkMode(e.matches);
     mediaQuery.addEventListener("change", handleChange);
-
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleMotionChange = (e: MediaQueryListEvent) =>
-      setPrefersReducedMotion(e.matches);
-    motionQuery.addEventListener("change", handleMotionChange);
-
-    return () => {
-      cancelAnimationFrame(frameId);
-      mediaQuery.removeEventListener("change", handleChange);
-      motionQuery.removeEventListener("change", handleMotionChange);
-    };
+    return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
   useEffect(() => {
@@ -64,8 +57,46 @@ export default function App() {
     document.title = documentTitles[language];
   }, [language]);
 
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
+  // Troca de tema com revelação circular a partir do botão clicado (View Transitions).
+  // Sem suporte: troca instantânea. Com reduced motion: crossfade padrão do navegador.
+  const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    const nextIsDark = !isDarkMode;
+    if (!document.startViewTransition) {
+      setIsDarkMode(nextIsDark);
+      return;
+    }
+
+    const { left, top, width, height } =
+      event.currentTarget.getBoundingClientRect();
+    const x = left + width / 2;
+    const y = top + height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setIsDarkMode(nextIsDark));
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${radius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 400,
+          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        },
+      );
+    }, () => {
+      // Transição pulada pelo navegador (ex.: aba em segundo plano) — o tema já mudou.
+    });
   };
 
   const toggleLanguage = () => {
@@ -98,33 +129,48 @@ export default function App() {
       location: "Vitória, ES",
       contact: "Contato",
       skillsTitle: "Habilidades Principais",
-      skills: [
-        "TypeScript",
-        "Node.js",
-        "React",
-        "Vue.js",
-        "Python",
-        "Go",
-        "PostgreSQL",
-        "NoSQL",
-        "Supabase",
-        "GraphQL",
-        "APIs REST",
-        "AWS",
-        "Microsserviços",
-        "Arquitetura Orientada a Eventos",
-        "DDD",
-        "Testes Automatizados",
-        "Infraestrutura como Código",
-        "Engenharia de Software com IA",
-        "Power BI",
-        "C++",
-        "VBA",
-        "Gestão de Projetos",
+      skillGroups: [
+        {
+          label: "Linguagens & Frameworks",
+          items: [
+            "TypeScript",
+            "Node.js",
+            "React",
+            "Vue.js",
+            "Python",
+            "Go",
+            "C++",
+            "VBA",
+          ],
+        },
+        {
+          label: "Backend, Dados & Cloud",
+          items: [
+            "PostgreSQL",
+            "NoSQL",
+            "Supabase",
+            "GraphQL",
+            "APIs REST",
+            "AWS",
+            "Microsserviços",
+            "Arquitetura Orientada a Eventos",
+            "Infraestrutura como Código",
+          ],
+        },
+        {
+          label: "Práticas & Ferramentas",
+          items: [
+            "DDD",
+            "Testes Automatizados",
+            "Engenharia de Software com IA",
+            "Power BI",
+            "Gestão de Projetos",
+          ],
+        },
       ],
       experienceTitle: "Experiência Profissional",
       at: "na",
-      builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Construído com React & Tailwind por Gemini.`,
+      builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Construído com React & Tailwind.`,
       themeLight: "Mudar para modo claro",
       themeDark: "Mudar para modo escuro",
     },
@@ -147,33 +193,48 @@ export default function App() {
       location: "Vitória, ES - Brazil",
       contact: "Contact",
       skillsTitle: "Core Skills",
-      skills: [
-        "TypeScript",
-        "Node.js",
-        "React",
-        "Vue.js",
-        "Python",
-        "Go",
-        "PostgreSQL",
-        "NoSQL",
-        "Supabase",
-        "GraphQL",
-        "REST APIs",
-        "AWS",
-        "Microservices",
-        "Event-Driven Architecture",
-        "DDD",
-        "Automated Testing",
-        "Infrastructure as Code",
-        "AI Software Engineering",
-        "Power BI",
-        "C++",
-        "VBA",
-        "Project Management",
+      skillGroups: [
+        {
+          label: "Languages & Frameworks",
+          items: [
+            "TypeScript",
+            "Node.js",
+            "React",
+            "Vue.js",
+            "Python",
+            "Go",
+            "C++",
+            "VBA",
+          ],
+        },
+        {
+          label: "Backend, Data & Cloud",
+          items: [
+            "PostgreSQL",
+            "NoSQL",
+            "Supabase",
+            "GraphQL",
+            "REST APIs",
+            "AWS",
+            "Microservices",
+            "Event-Driven Architecture",
+            "Infrastructure as Code",
+          ],
+        },
+        {
+          label: "Practices & Tools",
+          items: [
+            "DDD",
+            "Automated Testing",
+            "AI Software Engineering",
+            "Power BI",
+            "Project Management",
+          ],
+        },
       ],
       experienceTitle: "Professional Experience",
       at: "at",
-      builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Built with React & Tailwind by Gemini.`,
+      builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Built with React & Tailwind.`,
       themeLight: "Switch to light mode",
       themeDark: "Switch to dark mode",
     },
@@ -184,36 +245,39 @@ export default function App() {
   return (
     // O wrapper principal recebe a classe 'dark' dinamicamente baseada no estado
     <div className={isDarkMode ? "dark" : ""}>
-      <div className="min-h-screen bg-[#FAFAFA] dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 font-sans selection:bg-neutral-200 dark:selection:bg-neutral-800 selection:text-black dark:selection:text-white transition-colors duration-300">
-        <main
-          className={`max-w-2xl mx-auto px-6 py-12 sm:py-24${prefersReducedMotion ? "" : ` transition-all duration-1000 ease-out transform ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}`}
-        >
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 font-sans text-pretty selection:bg-neutral-200 dark:selection:bg-neutral-800 selection:text-black dark:selection:text-white">
+        <main className="max-w-2xl mx-auto px-6 py-12 sm:py-24">
           {/* Cabeçalho / Hero */}
-          <header className="mb-16">
+          <header className={`mb-8 ${enter}`}>
             <div className="flex items-center gap-6 mb-6">
               <div className="flex-1 min-w-0">
-                <h1 className="text-[clamp(2.25rem,1.5rem_+_3.75vw,3rem)] leading-none font-bold tracking-tight text-neutral-900 dark:text-white mb-3">
+                <h1 className="text-[clamp(2.25rem,1.5rem_+_3.75vw,3rem)] leading-none font-bold tracking-tight text-balance text-neutral-900 dark:text-white mb-3">
                   Eduardo DONATO
                 </h1>
+                {/* Cada parte do cargo é um bloco: a quebra cai depois do "|", nunca antes */}
                 <h2 className="text-[clamp(1.125rem,1.05rem_+_0.35vw,1.25rem)] leading-7 text-neutral-500 dark:text-neutral-400 font-medium">
-                  {t.role}
+                  {t.role.split(" | ").map((part, index, parts) => (
+                    <span key={part}>
+                      <span className="inline-block">
+                        {part}
+                        {index < parts.length - 1 && (
+                          <span className="text-neutral-300 dark:text-neutral-600">
+                            {" "}
+                            |
+                          </span>
+                        )}
+                      </span>{" "}
+                    </span>
+                  ))}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={isDarkMode ? t.themeLight : t.themeDark}
-                aria-label={isDarkMode ? t.themeLight : t.themeDark}
-                className="flex-shrink-0 p-0 bg-transparent rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
-              >
-                <img
-                  src={import.meta.env.BASE_URL + "eu.png"}
-                  alt="Eduardo Donato"
-                  width={80}
-                  height={80}
-                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-neutral-200 dark:border-neutral-700 shadow-md block transition-all duration-200 hover:scale-105 hover:shadow-lg"
-                />
-              </button>
+              <img
+                src={import.meta.env.BASE_URL + "eu.png"}
+                alt="Eduardo Donato"
+                width={80}
+                height={80}
+                className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full object-cover border-2 border-neutral-200 dark:border-neutral-700 shadow-md"
+              />
             </div>
 
             <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed mb-6">
@@ -229,12 +293,14 @@ export default function App() {
           </header>
 
           {/* Contatos */}
-          <section className="mb-16 flex flex-wrap gap-4 justify-end">
+          <section
+            className={`mb-16 flex flex-wrap gap-3 ${enter} [animation-delay:60ms]`}
+          >
             <a
               href="https://github.com/ebdonato"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow] text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+              className={`flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow,scale] text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white ${press}`}
             >
               <GithubIcon size={18} />
               <span className="font-medium text-sm">GitHub</span>
@@ -244,7 +310,7 @@ export default function App() {
               href="https://linkedin.com/in/ebdonato"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow] text-neutral-700 dark:text-neutral-300 hover:text-[#0A66C2] dark:hover:text-[#3b82f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+              className={`flex items-center gap-2 px-4 py-2 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-lg shadow-sm hover:shadow-md hover:border-neutral-300 dark:hover:border-neutral-700 transition-[color,border-color,box-shadow,scale] text-neutral-700 dark:text-neutral-300 hover:text-[#0A66C2] dark:hover:text-[#3b82f6] ${press}`}
             >
               <LinkedinIcon size={18} />
               <span className="font-medium text-sm">LinkedIn</span>
@@ -254,35 +320,46 @@ export default function App() {
               href="https://navto.me/ebdonato"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-neutral-900 dark:border-white rounded-lg shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-[background-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+              className={`flex items-center gap-2 px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border border-neutral-900 dark:border-white rounded-lg shadow-sm hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-[background-color,scale] ${press}`}
             >
               <Mail size={18} />
               <span className="font-medium text-sm">{t.contact}</span>
             </a>
           </section>
 
-          <hr className="border-neutral-200 dark:border-neutral-800 mb-16" />
-
           {/* Habilidades */}
-          <section className="mb-16">
+          <section className={`mb-16 ${enter} [animation-delay:130ms]`}>
+            <hr className="border-neutral-200 dark:border-neutral-800 mb-16" />
             <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-6 flex items-center gap-2">
               <Code2 size={16} />
               {t.skillsTitle}
             </h3>
-            <div className="flex flex-wrap gap-2">
-              {t.skills.map((skill, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-neutral-100 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-sm rounded-md border border-neutral-200/60 dark:border-neutral-700/50"
+            <dl className="space-y-5">
+              {t.skillGroups.map((group) => (
+                <div
+                  key={group.label}
+                  className="grid gap-2 sm:grid-cols-[11rem_1fr] sm:gap-4"
                 >
-                  {skill}
-                </span>
+                  <dt className="text-sm text-neutral-500 dark:text-neutral-400 sm:pt-1">
+                    {group.label}
+                  </dt>
+                  <dd className="flex flex-wrap gap-2">
+                    {group.items.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1 bg-neutral-100 dark:bg-neutral-800/50 text-neutral-700 dark:text-neutral-300 text-sm rounded-md border border-neutral-200/60 dark:border-neutral-700/50"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </section>
 
           {/* Experiência */}
-          <section>
+          <section className={`${enter} [animation-delay:200ms]`}>
             <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-8 flex items-center gap-2">
               <Briefcase size={16} />
               {t.experienceTitle}
@@ -336,13 +413,16 @@ export default function App() {
           </section>
 
           {/* Rodapé */}
-          <footer className="mt-16 pt-6 border-t border-neutral-100 dark:border-neutral-800/50 text-sm text-neutral-500 dark:text-neutral-400">
+          <footer
+            className={`mt-16 pt-6 border-t border-neutral-100 dark:border-neutral-800/50 text-sm text-neutral-500 dark:text-neutral-400 ${enter} [animation-delay:260ms]`}
+          >
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="leading-relaxed">{t.builtinText}</p>
               <div className="flex items-center gap-2 self-start sm:self-auto">
                 <button
+                  type="button"
                   onClick={toggleLanguage}
-                  className="flex items-center justify-center py-1.5 px-3 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors shadow-sm font-medium text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+                  className={`flex items-center justify-center py-1.5 px-3 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-[color,background-color,scale] shadow-sm font-medium text-xs ${press}`}
                   aria-label={
                     language === "pt"
                       ? "Mudar para Inglês"
@@ -358,16 +438,25 @@ export default function App() {
                   {language === "pt" ? "EN" : "PT"}
                 </button>
                 <button
+                  type="button"
                   onClick={toggleTheme}
-                  className="p-2 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
+                  className={`grid place-items-center p-2 rounded-full bg-neutral-200 dark:bg-neutral-800/80 text-neutral-500 dark:text-neutral-400 hover:bg-neutral-300 dark:hover:bg-neutral-700 hover:text-neutral-700 dark:hover:text-neutral-200 transition-[color,background-color,scale] shadow-sm ${press}`}
                   aria-label={isDarkMode ? t.themeLight : t.themeDark}
                   title={isDarkMode ? t.themeLight : t.themeDark}
                 >
-                  {isDarkMode ? (
-                    <Sun size={16} strokeWidth={2.5} />
-                  ) : (
-                    <Moon size={16} strokeWidth={2.5} />
-                  )}
+                  {/* Ícones empilhados: o ativo entra, o outro sai (fade + escala + blur) */}
+                  <Sun
+                    size={16}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                    className={`col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-out-strong motion-reduce:transition-opacity ${isDarkMode ? "opacity-100 scale-100 blur-[0px]" : "opacity-0 scale-25 blur-[4px]"}`}
+                  />
+                  <Moon
+                    size={16}
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                    className={`col-start-1 row-start-1 transition-[opacity,scale,filter] duration-200 ease-out-strong motion-reduce:transition-opacity ${isDarkMode ? "opacity-0 scale-25 blur-[4px]" : "opacity-100 scale-100 blur-[0px]"}`}
+                  />
                 </button>
               </div>
             </div>
