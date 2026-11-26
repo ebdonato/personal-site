@@ -4,12 +4,17 @@ import {
   LinkedinIcon,
   Mail,
   MapPin,
-  ExternalLink,
   Code2,
+  Briefcase,
+  ChevronDown,
   Moon,
   Sun,
   Globe,
 } from "lucide-react";
+import cv from "virtual:cv";
+
+// Roles shown expanded on load; older ones start collapsed in the timeline.
+const EXPANDED_ROLES = 2;
 
 const documentTitles = {
   pt: "Eduardo DONATO | Desenvolvedor Full Stack",
@@ -117,26 +122,8 @@ export default function App() {
         "VBA",
         "Gestão de Projetos",
       ],
-      experienceTitle: "Experiência Recente",
-      experiences: [
-        {
-          company: "Dock",
-          role: "Engenheiro de Software",
-          period: "Nov 2021 — Presente",
-          description:
-            "Desenvolvo e evoluo produtos de backoffice financeiro, usados por clientes internos e externos, no ecossistema da Caradhras, a plataforma de alta performance e escalabilidade da Dock, com frontend em React e backend em Node.js (JavaScript/TypeScript) ou Python. Construo e mantenho APIs REST e microsserviços nativos de nuvem na AWS, em arquitetura orientada a eventos, com sistemas de mensageria e bancos de dados PostgreSQL e NoSQL. Implemento e implanto novas funcionalidades com responsabilidade integral pelo código, garantindo a qualidade com testes automatizados, code reviews e testes de performance. Participo da concepção e da evolução dos produtos, com provas de conceito e apoio aos desenhos de arquitetura, em time ágil e 100% remoto, com cultura DevOps e infraestrutura como código (CloudFormation).",
-          at: "na",
-        },
-        {
-          company: "Eletromarquez",
-          role: "Analista de Desenvolvimento",
-          period: "Abr 2020 — Nov 2021",
-          description:
-            "Modelei, desenvolvi e implantei um Sistema Integrado de Gestão Empresarial (ERP) com tecnologias web modernas: HTML, CSS, JavaScript (Vue.js e Node.js) e banco de dados PostgreSQL. Automatizei processos rotineiros e repetitivos com aplicativos e scripts (robôs), incluindo aplicações em Excel (macro/VBA) que relacionavam planilhas internas e relatórios do SAP. Criei aplicativos para o usuário final com Microsoft Power Platform (Power Apps e SharePoint) e desenvolvi e mantive os relatórios gerenciais dos contratos em Power BI.",
-          at: "na",
-        },
-      ],
-      fullHistory: "Ver histórico completo no LinkedIn",
+      experienceTitle: "Experiência Profissional",
+      at: "na",
       builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Construído com React & Tailwind por Gemini.`,
       themeLight: "Mudar para modo claro",
       themeDark: "Mudar para modo escuro",
@@ -184,26 +171,8 @@ export default function App() {
         "VBA",
         "Project Management",
       ],
-      experienceTitle: "Recent Experience",
-      experiences: [
-        {
-          company: "Dock",
-          role: "Software Engineer",
-          period: "Nov 2021 — Present",
-          description:
-            "Build and evolve financial backoffice products, used by internal and external clients, within the ecosystem of Caradhras, Dock's high-performance, highly scalable platform, with the frontend in React and the backend in Node.js (JavaScript/TypeScript) or Python. Build and maintain REST APIs and cloud-native microservices on AWS, in an event-driven architecture with messaging systems and PostgreSQL and NoSQL databases. Implement and deploy new features with full ownership of the code, ensuring quality through automated tests, code reviews, and performance testing. Take part in product conception and evolution, with proofs of concept and support for architecture design, in an agile, 100% remote team with a DevOps culture and infrastructure as code (CloudFormation).",
-          at: "at",
-        },
-        {
-          company: "Eletromarquez",
-          role: "Development Analyst",
-          period: "Apr 2020 — Nov 2021",
-          description:
-            "Modeled, developed, and deployed an Integrated Business Management System (ERP) with modern web technologies: HTML, CSS, JavaScript (Vue.js and Node.js), and a PostgreSQL database. Automated routine and repetitive processes with applications and scripts (bots), including Excel applications (macro/VBA) linking internal spreadsheets and SAP reports. Built end-user applications with Microsoft Power Platform (Power Apps and SharePoint) and developed and maintained the contracts' management reports in Power BI.",
-          at: "at",
-        },
-      ],
-      fullHistory: "View full history on LinkedIn",
+      experienceTitle: "Professional Experience",
+      at: "at",
       builtinText: `© ${new Date().getFullYear()} Eduardo Donato. Built with React & Tailwind by Gemini.`,
       themeLight: "Switch to light mode",
       themeDark: "Switch to dark mode",
@@ -314,43 +283,56 @@ export default function App() {
 
           {/* Experiência */}
           <section>
-            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-8">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 mb-8 flex items-center gap-2">
+              <Briefcase size={16} />
               {t.experienceTitle}
             </h3>
 
-            <div className="space-y-12">
-              {t.experiences.map((exp, index) => (
-                <div key={index}>
-                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between mb-2">
-                    <h4 className="text-base font-semibold text-neutral-900 dark:text-white">
-                      {exp.role}{" "}
-                      <span className="text-neutral-500 dark:text-neutral-400 font-normal">
-                        {exp.at}
-                      </span>{" "}
-                      {exp.company}
-                    </h4>
-                    <span className="text-sm text-neutral-500 dark:text-neutral-400 mt-1 sm:mt-0 font-mono">
-                      {exp.period}
-                    </span>
-                  </div>
-                  <p className="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed">
-                    {exp.description}
-                  </p>
-                </div>
+            {/* Timeline — dados vindos do CV em github.com/ebdonato/card-tui (ver cv-plugin.ts) */}
+            <ol className="ms-1 border-s border-neutral-200 dark:border-neutral-700/70">
+              {cv[language].map((exp, index) => (
+                <li key={index} className="relative ps-6 pb-8 last:pb-0">
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -start-[5px] top-[7px] size-[9px] rounded-full ring-4 ring-[#FAFAFA] dark:ring-neutral-950 ${index === 0 ? "bg-neutral-900 dark:bg-white" : "bg-neutral-300 dark:bg-neutral-700"}`}
+                  />
+                  <details open={index < EXPANDED_ROLES} className="group">
+                    <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500">
+                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between sm:gap-4">
+                        <h4 className="text-base font-semibold text-neutral-900 dark:text-white">
+                          {exp.role}{" "}
+                          <span className="text-neutral-500 dark:text-neutral-400 font-normal">
+                            {t.at}
+                          </span>{" "}
+                          {exp.company}
+                        </h4>
+                        <span className="text-sm text-neutral-500 dark:text-neutral-400 mt-1 sm:mt-0 font-mono whitespace-nowrap">
+                          {exp.period}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+                        {exp.location && (
+                          <>
+                            <MapPin size={12} />
+                            {exp.location}
+                          </>
+                        )}
+                        <ChevronDown
+                          size={14}
+                          aria-hidden="true"
+                          className="ms-auto transition-transform duration-200 ease-out-strong group-open:rotate-180"
+                        />
+                      </div>
+                    </summary>
+                    <ul className="mt-3 space-y-2 ps-4 list-disc text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 marker:text-neutral-300 dark:marker:text-neutral-700">
+                      {exp.bullets.map((bullet, bulletIndex) => (
+                        <li key={bulletIndex}>{bullet}</li>
+                      ))}
+                    </ul>
+                  </details>
+                </li>
               ))}
-            </div>
-
-            <div className="mt-10">
-              <a
-                href="https://linkedin.com/in/ebdonato"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-500"
-              >
-                {t.fullHistory}
-                <ExternalLink size={14} />
-              </a>
-            </div>
+            </ol>
           </section>
 
           {/* Rodapé */}
