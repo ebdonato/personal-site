@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Copy,
   Check,
+  FileDown,
   Moon,
   Sun,
   Globe,
@@ -22,6 +23,9 @@ import type { Experience } from "virtual:cv";
 const EXPANDED_ROLES = 2;
 
 const EMAIL = "eduardo.donato@gmail.com";
+
+const RESUME_PDF_BASE =
+  "https://github.com/ebdonato/card-tui/releases/latest/download";
 
 // Entrada em cascata: cada seção sobe 8px com fade (ver --animate-enter em index.css).
 // Com prefers-reduced-motion, só o fade.
@@ -300,6 +304,8 @@ export default function App() {
       contact: "Contato",
       copyEmail: "Copiar e-mail",
       emailCopied: "Copiado!",
+      resume: "CV",
+      downloadResume: "Baixar currículo em PDF",
       skillsTitle: "Habilidades Principais",
       skillsHint:
         "Passe o mouse ou toque em uma habilidade destacada para ver onde ela foi usada.",
@@ -368,6 +374,8 @@ export default function App() {
       contact: "Contact",
       copyEmail: "Copy email",
       emailCopied: "Copied!",
+      resume: "CV",
+      downloadResume: "Download resume as PDF",
       skillsTitle: "Core Skills",
       skillsHint: "Hover or tap a highlighted skill to see where I used it.",
       skillGroups: [
@@ -552,6 +560,17 @@ export default function App() {
             <span className="sr-only" aria-live="polite">
               {emailCopied ? t.emailCopied : ""}
             </span>
+
+            <a
+              href={`${RESUME_PDF_BASE}/cv-eduardo-donato-${language}.pdf`}
+              download
+              aria-label={t.downloadResume}
+              title={t.downloadResume}
+              className={`flex items-center gap-2 px-4 py-2 ${secondaryButton} hover:text-black dark:hover:text-white ${press}`}
+            >
+              <FileDown size={18} aria-hidden="true" />
+              <span className="font-medium text-sm">{t.resume}</span>
+            </a>
 
             <a
               href="https://navto.me/ebdonato"
